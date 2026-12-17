@@ -1,23 +1,7 @@
-import express, { type Express, type Request, type Response } from "express";
-
+import express, { type Express } from "express";
+import user from "./routes/users.ts";
 const app: Express = express();
-const port = 3000;
 
-app.get("/", (req: Request, res: Response) => {
-  res.send("Hello World!");
-});
+app.use("/", user);
 
-app.post("/", (req: Request, res: Response) => {
-  res.send("Got a POST request");
-});
-
-app.put("/user", (req: Request, res: Response) => {
-  res.send("Got a PUT request at /user");
-});
-
-app.delete("/user", (req: Request, res: Response) => {
-  res.send("Got a DELETE request at /user");
-});
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
-});
+app.listen(3000);
