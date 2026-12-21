@@ -4,6 +4,7 @@ import {
   type Request,
   type Response,
 } from "express";
+import { pool } from "../database/db.ts";
 
 var router = Router();
 
@@ -13,9 +14,10 @@ const timeLog = (req: Request, res: Response, next: NextFunction) => {
 };
 router.use(timeLog);
 
-router.get("/", function (req: Request, res: Response) {
+router.get("/", async function (req: Request, res: Response) {
   try {
-    res.send("respond with a resource");
+    const stack = await pool.query("SELECT * FROM users");
+    console.log(stack);
   } catch (error) {
     res.status(404).send("Something went wrong");
 
