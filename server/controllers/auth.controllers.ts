@@ -1,5 +1,7 @@
 import bcrypt from "bcrypt";
 import { type Request, type Response } from "express";
+
+import { SignJWT } from "jose";
 import { pool } from "../database/db.ts";
 
 export async function inscription(req: Request, res: Response) {
@@ -10,7 +12,7 @@ export async function inscription(req: Request, res: Response) {
 
   const passwords_hash = await bcrypt.hash(password, salt);
 
-  const values = [mail, passwords_hash, username];
+  const values = [username, mail, passwords_hash];
 
   try {
     const results = await pool.query(
@@ -25,25 +27,42 @@ export async function inscription(req: Request, res: Response) {
 }
 
 export async function connexion(req: Request, res: Response) {
+  const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+  const alg = "HS256";
+
   const password = req.body.password;
   const mail = req.body.mail;
 
   const values = [mail];
+  try {
+    const results = await pool.query(
+      "SELECT user_id ,user_mail,passwords from users WHERE user_mail = $1",
+      values,
+    );
+    if (results.rowCount === 0) {
+      res.status(401).send("mot de passe ou email incorect");
+      return;
+    }
+    const hash_compare = await bcrypt.compare(
+      password,
+      results.rows[0].passwords,
+    );
+    if (hash_compare === false) {
+      res.status(401).send("mot de passe ou email incorrect");
+      return;
+    }
+    const user_id = results.rows[0].user_id;
+    const jwt = await new SignJWT(user_id)
+      .setProtectedHeader({ alg })
+      .setIssuedAt()
+      .setIssuer("Charlie")
+      .setAudience("user")
+      .setExpirationTime("5h")
+      .sign(secret);
 
-  const results = await pool.query(
-    "SELECT user_mail,passwords from users WHERE user_mail = $1",
-    values,
-  );
-
-  if (results.rowCount === 0) {
-    res.status(401).send("mot de passe ou email incorrect");
-    return;
+    res.json(jwt);
+  } catch (error) {
+    console.log(error);
+    res.status(500).send("something wrong");
   }
-
-  let hash_compare = await bcrypt.compare(password, results.rows[0].passwords);
-  if (hash_compare === false) {
-    res.status(401).send("mot de passe ou email incorrect");
-    return;
-  }
-  res.json("ok");
 }
