@@ -13,4 +13,3 @@ export const test_connexion = connexion.parse({
   DATABASE_PORT: process.env.DATABASE_PORT,
   DATABASE_MDP: process.env.DATABASE_MDP,
 });
-console.log(test_connexion);

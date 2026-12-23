@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS users (
     user_name VARCHAR(20),
     blob_url TEXT NOT NULL, -- URL retournée par Vercel Blob
     blob_pathname TEXT NOT NULL, -- clé dans le store (pour delete/get)
+    passwords TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT now ()
 );
 
