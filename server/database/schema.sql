@@ -2,8 +2,8 @@ CREATE TABLE IF NOT EXISTS users (
     user_id SERIAL PRIMARY KEY,
     user_name VARCHAR(20),
     mail TEXT NOT NULL
-    blob_url TEXT NOT NULL, -- URL retournée par Vercel Blob
-    blob_pathname TEXT NOT NULL, -- clé dans le store (pour delete/get)
+    blob_url TEXT , -- URL retournée par Vercel Blob
+    blob_pathname TEXT , -- clé dans le store (pour delete/get)
     passwords TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT now ()
 );
