@@ -8,7 +8,7 @@
   "main": "app.ts",
   "private": true,
   "scripts": {
-    "start": "node  --env-file=.env app.ts"
+    "start": "node  --watch --env-file=.env   app.ts"
   },
   "dependencies": {
     "express": "^5.3.0",

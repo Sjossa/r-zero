@@ -1,7 +1,10 @@
 import express, { type Express } from "express";
-import user from "./routes/users.ts";
+import user from "./routes/users.routes.ts";
 const app: Express = express();
 
-app.use("/", user);
+
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
+app.use("/user", user);
 
 app.listen(3000);
