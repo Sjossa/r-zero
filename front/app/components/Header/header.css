@@ -1,0 +1,23 @@
+header {
+  background-color: var(--background);
+  border: black solid 2px;
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    text-align: center;
+    align-items: center;
+    width: 100%;
+    height: fit-content;
+
+    img {
+      width: clamp(70px, 8vw, 1000px);
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+  }
+}
