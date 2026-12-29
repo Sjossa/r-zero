@@ -6,7 +6,7 @@ import { pool } from "../database/db.ts";
 
 export async function inscription(req: Request, res: Response) {
   const salt = 12;
-  const password = req.body.password;
+  const password = req.body.passwords;
   const mail = req.body.mail;
   const username = req.body.user_name;
 
@@ -19,9 +19,21 @@ export async function inscription(req: Request, res: Response) {
       "INSERT INTO users (user_name ,user_mail,passwords) VALUES ($1,$2,$3)",
       values,
     );
+
     res.json("ok");
   } catch (error) {
-    console.log(error);
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      typeof error.code === "string"
+    ) {
+      if (error.code === "23505") {
+        return res.status(409).json({ message: "Déjà utilisé" });
+      }
+    }
+    console.log(res.statusCode);
+
     res.status(500).send("something wrong");
   }
 }
