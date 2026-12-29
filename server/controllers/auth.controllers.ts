@@ -54,7 +54,7 @@ export async function connexion(req: Request, res: Response) {
       values,
     );
     if (results.rowCount === 0) {
-      res.status(401).send("A");
+      res.status(401).send("mot de passe ou email incorrect");
       return;
     }
     const hash_compare = await bcrypt.compare(
