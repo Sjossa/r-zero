@@ -6,7 +6,7 @@ import { pool } from "../database/db.ts";
 
 export async function inscription(req: Request, res: Response) {
   const salt = 12;
-  const password = req.body.password;
+  const password = req.body.passwords;
   const mail = req.body.mail;
   const username = req.body.user_name;
 
@@ -19,9 +19,23 @@ export async function inscription(req: Request, res: Response) {
       "INSERT INTO users (user_name ,user_mail,passwords) VALUES ($1,$2,$3)",
       values,
     );
+
     res.json("ok");
   } catch (error) {
-    console.log(error);
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      typeof error.code === "string"
+    ) {
+      if (error.code === "23505") {
+        return res
+          .status(409)
+          .json({ message: "l'adresse mail ou le pseudo est déjà utilisé" });
+      }
+    }
+    console.log(res.statusCode);
+
     res.status(500).send("something wrong");
   }
 }
@@ -30,17 +44,17 @@ export async function connexion(req: Request, res: Response) {
   const secret = new TextEncoder().encode(process.env.JWT_SECRET);
   const alg = "HS256";
 
-  const password = req.body.password;
-  const mail = req.body.mail;
+  const password = req.body.passwords;
+  const user_name = req.body.user_name;
 
-  const values = [mail];
+  const values = [user_name];
   try {
     const results = await pool.query(
-      "SELECT user_id ,user_mail,passwords from users WHERE user_mail = $1",
+      "SELECT user_id ,user_mail,passwords from users WHERE user_name = $1",
       values,
     );
     if (results.rowCount === 0) {
-      res.status(401).send("mot de passe ou email incorect");
+      res.status(401).send("mot de passe ou email incorrect");
       return;
     }
     const hash_compare = await bcrypt.compare(
@@ -52,7 +66,7 @@ export async function connexion(req: Request, res: Response) {
       return;
     }
     const user_id = results.rows[0].user_id;
-    const jwt = await new SignJWT(user_id)
+    const jwt = await new SignJWT({ user_id })
       .setProtectedHeader({ alg })
       .setIssuedAt()
       .setIssuer("Charlie")
