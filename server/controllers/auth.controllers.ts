@@ -3,6 +3,7 @@ import { type Request, type Response } from "express";
 
 import { SignJWT } from "jose";
 import { pool } from "../database/db.ts";
+import { connexion_key, loginBodySchema } from "../schema/key_schema.ts";
 
 export async function inscription(req: Request, res: Response) {
   const salt = 12;
@@ -41,16 +42,31 @@ export async function inscription(req: Request, res: Response) {
 }
 
 export async function connexion(req: Request, res: Response) {
+  const results_zod = connexion_key.safeParse(process.env.JWT_SECRET);
+  if (!results_zod.success) {
+    res.status(500).send("vous n'etes pas autorriser");
+    return;
+  }
+
   const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+
   const alg = "HS256";
 
-  const password = req.body.passwords;
-  const user_name = req.body.user_name;
+  const parsed = loginBodySchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(400).json({
+      error: "Données de connexion invalides",
+    });
+    return;
+  }
+
+  const { user_name, passwords } = parsed.data;
 
   const values = [user_name];
   try {
     const results = await pool.query(
-      "SELECT user_id ,user_mail,passwords from users WHERE user_name = $1",
+      "SELECT user_id ,passwords from users WHERE user_name = $1",
       values,
     );
     if (results.rowCount === 0) {
@@ -58,7 +74,7 @@ export async function connexion(req: Request, res: Response) {
       return;
     }
     const hash_compare = await bcrypt.compare(
-      password,
+      passwords,
       results.rows[0].passwords,
     );
     if (hash_compare === false) {
@@ -74,7 +90,14 @@ export async function connexion(req: Request, res: Response) {
       .setExpirationTime("5h")
       .sign(secret);
 
-    res.json(jwt);
+    res
+      .cookie("token_connexion", jwt, {
+        expires: new Date(Date.now() + 18000000),
+        httpOnly: true,
+        sameSite: "lax",
+        secure: false,
+      })
+      .json("valider");
   } catch (error) {
     console.log(error);
     res.status(500).send("something wrong");
