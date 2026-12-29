@@ -6,8 +6,7 @@ export const auth_schema = z.object({
   mail: z.string(),
 });
 
-const test_connexion = auth_schema.safeParse({
-  username: "johnny",
-  passwords: "szdzer123",
-  mail: "johnny@johnny.fr",
+export const connexion_schema = z.object({
+  username: z.string(),
+  passwords: z.string(),
 });

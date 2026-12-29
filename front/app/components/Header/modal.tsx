@@ -1,19 +1,25 @@
 import "@/assets/css_modals/modals.connexion.css";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { connexion } from "../../api/auth.js";
-import { auth_schema } from "../../schema/auth_schema.js";
+import { connexion, inscription } from "../../api/auth.js";
+import { auth_schema, connexion_schema } from "../../schema/auth_schema.js";
 
 export default function Modals({ onClose }: { onClose: () => void }) {
-  const [inscription, setinscription] = useState(false);
+  const [inscriptionuser, setinscriptionuser] = useState(false);
 
   async function SubmitForm(e: React.SubmitEvent) {
     const form = e.target;
     e.preventDefault();
-    if (!inscription) {
+    if (!inscriptionuser) {
       const formData = new FormData(form);
       const username = formData.get("username");
       const passwords = formData.get("passwords");
+      const results = connexion_schema.safeParse({ username, passwords });
+      if (!results.success) {
+        console.log(results.error);
+        return;
+      }
+      await connexion(results.data);
     } else {
       const formData = new FormData(form);
       const username = formData.get("username");
@@ -24,7 +30,7 @@ export default function Modals({ onClose }: { onClose: () => void }) {
         console.log(results.error);
         return;
       }
-      await connexion(results.data);
+      await inscription(results.data);
     }
   }
 
@@ -36,7 +42,9 @@ export default function Modals({ onClose }: { onClose: () => void }) {
             <button className="close" onClick={() => onClose()}>
               x
             </button>
-            <h3>Formulaire {inscription ? "d'inscription" : "de connexion"}</h3>
+            <h3>
+              Formulaire {inscriptionuser ? "d'inscription" : "de connexion"}
+            </h3>
             <form onSubmit={SubmitForm}>
               <fieldset>
                 <label htmlFor="pseudo">Veuillez entrer votre pseudo</label>
@@ -54,7 +62,7 @@ export default function Modals({ onClose }: { onClose: () => void }) {
                   Veuillez entrer votre mot de passe
                 </label>
 
-                {inscription && (
+                {inscriptionuser && (
                   <fieldset>
                     <label htmlFor="mail">
                       Veuillez entrer votre adresse mail
@@ -83,9 +91,9 @@ export default function Modals({ onClose }: { onClose: () => void }) {
                 )}
                 <button
                   type="button"
-                  onClick={() => setinscription((prev) => !prev)}
+                  onClick={() => setinscriptionuser((prev) => !prev)}
                 >
-                  {inscription ? "Se connecter" : "S'inscrire"}
+                  {inscriptionuser ? "Se connecter" : "S'inscrire"}
                 </button>
                 <button type="submit">validez</button>
               </div>
